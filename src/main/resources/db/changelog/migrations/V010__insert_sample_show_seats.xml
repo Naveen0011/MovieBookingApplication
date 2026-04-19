@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!--
+        Populate show_seats for the 3 sample shows created in V008.
+        Each show gets one AVAILABLE ShowSeat row per seat in its theatre.
+
+        Show 1 (id=1): Theatre 1, MORNING  → seats 1-15 (Theatre 1 has rows A-C, 5 each)
+        Show 2 (id=2): Theatre 1, AFTERNOON→ seats 1-15
+        Show 3 (id=3): Theatre 2, EVENING  → seats 16-25 (Theatre 2 has rows A-B, 5 each)
+    -->
+    <changeSet id="V010-insert-show-seats-for-show-1" author="demo">
+        <comment>Show 1 (Theatre 1, MORNING) — link all 15 Theatre-1 seats as AVAILABLE</comment>
+        <!-- Row A (seats 1-5) -->
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="1"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="2"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="3"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="4"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="5"/><column name="status" value="AVAILABLE"/></insert>
+        <!-- Row B (seats 6-10) -->
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="6"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="7"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="8"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="9"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="10"/><column name="status" value="AVAILABLE"/></insert>
+        <!-- Row C (seats 11-15) -->
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="11"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="12"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="13"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="14"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="1"/><column name="seat_id" valueNumeric="15"/><column name="status" value="AVAILABLE"/></insert>
+        <rollback><delete tableName="show_seats"><where>show_id = 1</where></delete></rollback>
+    </changeSet>
+
+    <changeSet id="V010-insert-show-seats-for-show-2" author="demo">
+        <comment>Show 2 (Theatre 1, AFTERNOON) — link all 15 Theatre-1 seats as AVAILABLE</comment>
+        <!-- Row A (seats 1-5) -->
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="1"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="2"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="3"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="4"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="5"/><column name="status" value="AVAILABLE"/></insert>
+        <!-- Row B (seats 6-10) -->
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="6"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="7"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="8"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="9"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="10"/><column name="status" value="AVAILABLE"/></insert>
+        <!-- Row C (seats 11-15) -->
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="11"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="12"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="13"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="14"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="2"/><column name="seat_id" valueNumeric="15"/><column name="status" value="AVAILABLE"/></insert>
+        <rollback><delete tableName="show_seats"><where>show_id = 2</where></delete></rollback>
+    </changeSet>
+
+    <changeSet id="V010-insert-show-seats-for-show-3" author="demo">
+        <comment>Show 3 (Theatre 2, EVENING) — link all 10 Theatre-2 seats as AVAILABLE</comment>
+        <!-- Row A (seats 16-20) -->
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="3"/><column name="seat_id" valueNumeric="16"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="3"/><column name="seat_id" valueNumeric="17"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="3"/><column name="seat_id" valueNumeric="18"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="3"/><column name="seat_id" valueNumeric="19"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="3"/><column name="seat_id" valueNumeric="20"/><column name="status" value="AVAILABLE"/></insert>
+        <!-- Row B (seats 21-25) -->
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="3"/><column name="seat_id" valueNumeric="21"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="3"/><column name="seat_id" valueNumeric="22"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="3"/><column name="seat_id" valueNumeric="23"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="3"/><column name="seat_id" valueNumeric="24"/><column name="status" value="AVAILABLE"/></insert>
+        <insert tableName="show_seats"><column name="show_id" valueNumeric="3"/><column name="seat_id" valueNumeric="25"/><column name="status" value="AVAILABLE"/></insert>
+        <rollback><delete tableName="show_seats"><where>show_id = 3</where></delete></rollback>
+    </changeSet>
+
+</databaseChangeLog>
+

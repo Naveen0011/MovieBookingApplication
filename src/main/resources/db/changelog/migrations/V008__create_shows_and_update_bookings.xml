@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="V008-create-shows-table" author="demo">
+        <comment>Create shows table - a Show is a screening of a Movie at a Theatre on a date/time</comment>
+        <createTable tableName="shows">
+            <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" nullable="false" primaryKeyName="pk_shows"/></column>
+            <column name="theatre_id" type="BIGINT"><constraints nullable="false" foreignKeyName="fk_shows_theatre" references="theatres(id)"/></column>
+            <column name="movie_id" type="BIGINT"><constraints nullable="false" foreignKeyName="fk_shows_movie" references="movies(id)"/></column>
+            <column name="show_date" type="DATE"><constraints nullable="false"/></column>
+            <column name="show_time" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="total_seats" type="INT"><constraints nullable="false"/></column>
+            <column name="booked_seats" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="price_per_seat" type="DECIMAL(10,2)"><constraints nullable="false"/></column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true"><constraints nullable="false"/></column>
+        </createTable>
+        <rollback><dropTable tableName="shows"/></rollback>
+    </changeSet>
+    <changeSet id="V008-update-bookings-add-show-columns" author="demo">
+        <comment>Update bookings table: add show_id, price_per_seat, discount_amount; movie_id now nullable</comment>
+        <addColumn tableName="bookings">
+            <column name="show_id" type="BIGINT"/>
+            <column name="price_per_seat" type="DECIMAL(10,2)"/>
+            <column name="discount_amount" type="DECIMAL(10,2)" defaultValueNumeric="0"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="bookings" columnName="show_id"/>
+            <dropColumn tableName="bookings" columnName="price_per_seat"/>
+            <dropColumn tableName="bookings" columnName="discount_amount"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="V008-insert-sample-shows" author="demo">
+        <comment>Sample shows for PVR Mumbai (theatreId=1) with movie Inception (movieId=1)</comment>
+        <insert tableName="shows"><column name="theatre_id" valueNumeric="1"/><column name="movie_id" valueNumeric="1"/><column name="show_date" valueDate="2026-04-20"/><column name="show_time" value="MORNING"/><column name="total_seats" valueNumeric="150"/><column name="booked_seats" valueNumeric="0"/><column name="price_per_seat" valueNumeric="300.00"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="shows"><column name="theatre_id" valueNumeric="1"/><column name="movie_id" valueNumeric="1"/><column name="show_date" valueDate="2026-04-20"/><column name="show_time" value="AFTERNOON"/><column name="total_seats" valueNumeric="150"/><column name="booked_seats" valueNumeric="0"/><column name="price_per_seat" valueNumeric="300.00"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="shows"><column name="theatre_id" valueNumeric="2"/><column name="movie_id" valueNumeric="1"/><column name="show_date" valueDate="2026-04-20"/><column name="show_time" value="EVENING"/><column name="total_seats" valueNumeric="200"/><column name="booked_seats" valueNumeric="0"/><column name="price_per_seat" valueNumeric="350.00"/><column name="active" valueBoolean="true"/></insert>
+        <rollback><delete tableName="shows"><where>movie_id = 1 AND show_date = '2026-04-20'</where></delete></rollback>
+    </changeSet>
+</databaseChangeLog>

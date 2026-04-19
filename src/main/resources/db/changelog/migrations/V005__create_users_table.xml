@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="V005-create-app-users-table" author="demo">
+        <comment>Create app_users table for JWT authentication</comment>
+
+        <createTable tableName="app_users">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_app_users"/>
+            </column>
+            <column name="username" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_app_users_username"/>
+            </column>
+            <column name="email" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_app_users_email"/>
+            </column>
+            <column name="password" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role" type="VARCHAR(20)" defaultValue="ROLE_USER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="enabled" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <rollback>
+            <dropTable tableName="app_users"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="V005-insert-default-admin" author="demo">
+        <comment>
+            Insert a default admin user.
+            Password is BCrypt hash of: admin123
+        </comment>
+
+        <insert tableName="app_users">
+            <column name="username" value="admin"/>
+            <column name="email"    value="admin@example.com"/>
+            <!-- BCrypt of "admin123" -->
+            <column name="password" value="$2a$12$mkb9z9dmnEfTImZ3Ve6n8O9N1eWZwLVwRbdUr54ToKPvNCj6DscFm"/>
+            <column name="role"     value="ROLE_ADMIN"/>
+            <column name="enabled"  valueBoolean="true"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="app_users">
+                <where>username = 'admin'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
+

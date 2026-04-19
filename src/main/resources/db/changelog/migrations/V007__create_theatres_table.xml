@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="V007-create-theatres-table" author="demo">
+        <comment>Create theatres table for B2B theatre partners</comment>
+        <createTable tableName="theatres">
+            <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" nullable="false" primaryKeyName="pk_theatres"/></column>
+            <column name="name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="city" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="address" type="VARCHAR(500)"/>
+            <column name="total_capacity" type="INT"><constraints nullable="false"/></column>
+            <column name="contact_email" type="VARCHAR(255)"/>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true"><constraints nullable="false"/></column>
+        </createTable>
+        <rollback><dropTable tableName="theatres"/></rollback>
+    </changeSet>
+    <changeSet id="V007-insert-sample-theatres" author="demo">
+        <insert tableName="theatres"><column name="name" value="PVR Cinemas"/><column name="city" value="Mumbai"/><column name="address" value="Juhu, Mumbai"/><column name="total_capacity" valueNumeric="300"/><column name="contact_email" value="pvr.mumbai@example.com"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="theatres"><column name="name" value="INOX"/><column name="city" value="Delhi"/><column name="address" value="Connaught Place, Delhi"/><column name="total_capacity" valueNumeric="250"/><column name="contact_email" value="inox.delhi@example.com"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="theatres"><column name="name" value="Cinepolis"/><column name="city" value="Bangalore"/><column name="address" value="Koramangala, Bangalore"/><column name="total_capacity" valueNumeric="200"/><column name="contact_email" value="cinepolis.blr@example.com"/><column name="active" valueBoolean="true"/></insert>
+        <rollback><delete tableName="theatres"><where>name IN ('PVR Cinemas','INOX','Cinepolis')</where></delete></rollback>
+    </changeSet>
+</databaseChangeLog>

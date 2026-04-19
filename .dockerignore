@@ -1,0 +1,9 @@
+.git
+.idea
+*.iml
+*.ipr
+*.iws
+target/
+*.log
+.mvn/wrapper/maven-wrapper.jar
+

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="V003-create-bookings-table" author="demo">
+        <comment>Create bookings table for the Booking module, with FK to movies and customers</comment>
+
+        <createTable tableName="bookings">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_bookings"/>
+            </column>
+            <column name="movie_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_bookings_movie"
+                             references="movies(id)"/>
+            </column>
+            <column name="customer_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_bookings_customer"
+                             references="customers(id)"/>
+            </column>
+            <column name="number_of_seats" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_price" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="CONFIRMED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="booked_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <rollback>
+            <dropTable tableName="bookings"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
+

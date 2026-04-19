@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <include file="db/changelog/migrations/V000__create_event_publication_table.xml"/>
+    <include file="db/changelog/migrations/V001__create_movies_table.xml"/>
+    <include file="db/changelog/migrations/V002__create_customers_table.xml"/>
+    <include file="db/changelog/migrations/V003__create_bookings_table.xml"/>
+    <include file="db/changelog/migrations/V004__insert_sample_data.xml"/>
+    <include file="db/changelog/migrations/V005__create_users_table.xml"/>
+    <include file="db/changelog/migrations/V006__add_language_to_movies.xml"/>
+    <include file="db/changelog/migrations/V007__create_theatres_table.xml"/>
+    <include file="db/changelog/migrations/V008__create_shows_and_update_bookings.xml"/>
+    <include file="db/changelog/migrations/V009__create_seats_and_show_seats.xml"/>
+    <include file="db/changelog/migrations/V010__insert_sample_show_seats.xml"/>
+    <include file="db/changelog/migrations/V011__add_payment_type_and_booking_seats.xml"/>
+
+</databaseChangeLog>
+

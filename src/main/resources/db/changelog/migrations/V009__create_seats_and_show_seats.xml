@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- 1. Create seats table (belongs to a theatre) -->
+    <changeSet id="V009-create-seats-table" author="demo">
+        <comment>Create seats table — physical seats in a theatre</comment>
+        <createTable tableName="seats">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_seats"/>
+            </column>
+            <column name="theatre_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_seats_theatre" references="theatres(id)"/>
+            </column>
+            <column name="row_label" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seat_number" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seat_type" type="VARCHAR(20)" defaultValue="REGULAR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="seats" columnNames="theatre_id, row_label, seat_number"
+                             constraintName="uq_seats_theatre_row_number"/>
+        <rollback><dropTable tableName="seats"/></rollback>
+    </changeSet>
+
+    <!-- 2. Create show_seats table (per-seat status for each show, with booking reference) -->
+    <changeSet id="V009-create-show-seats-table" author="demo">
+        <comment>Create show_seats table — tracks AVAILABLE/BOOKED status per seat per show</comment>
+        <createTable tableName="show_seats">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_show_seats"/>
+            </column>
+            <column name="show_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_show_seats_show" references="shows(id)"/>
+            </column>
+            <column name="seat_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_show_seats_seat" references="seats(id)"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="AVAILABLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="booking_id" type="BIGINT">
+                <constraints nullable="true" foreignKeyName="fk_show_seats_booking" references="bookings(id)"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="show_seats" columnNames="show_id, seat_id"
+                             constraintName="uq_show_seats_show_seat"/>
+        <rollback><dropTable tableName="show_seats"/></rollback>
+    </changeSet>
+
+    <!-- 3. Create booking_seats join table (which seats a booking covers) -->
+    <changeSet id="V009-create-booking-seats-table" author="demo">
+        <comment>Create booking_seats join table for @ElementCollection on BookingJpaEntity</comment>
+        <createTable tableName="booking_seats">
+            <column name="booking_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_booking_seats_booking" references="bookings(id)"/>
+            </column>
+            <column name="seat_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback><dropTable tableName="booking_seats"/></rollback>
+    </changeSet>
+
+    <!-- 4. Insert sample seats for theatre 1 (PVR Mumbai) and theatre 2 -->
+    <changeSet id="V009-insert-sample-seats" author="demo">
+        <comment>Sample seats: Theatre 1 gets rows A-E with 10 seats each; Theatre 2 gets rows A-D with 10 seats each</comment>
+        <!-- Theatre 1, Row A (REGULAR) -->
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="A"/><column name="seat_number" valueNumeric="1"/><column name="seat_type" value="REGULAR"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="A"/><column name="seat_number" valueNumeric="2"/><column name="seat_type" value="REGULAR"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="A"/><column name="seat_number" valueNumeric="3"/><column name="seat_type" value="REGULAR"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="A"/><column name="seat_number" valueNumeric="4"/><column name="seat_type" value="REGULAR"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="A"/><column name="seat_number" valueNumeric="5"/><column name="seat_type" value="REGULAR"/><column name="active" valueBoolean="true"/></insert>
+        <!-- Theatre 1, Row B (PREMIUM) -->
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="B"/><column name="seat_number" valueNumeric="1"/><column name="seat_type" value="PREMIUM"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="B"/><column name="seat_number" valueNumeric="2"/><column name="seat_type" value="PREMIUM"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="B"/><column name="seat_number" valueNumeric="3"/><column name="seat_type" value="PREMIUM"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="B"/><column name="seat_number" valueNumeric="4"/><column name="seat_type" value="PREMIUM"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="B"/><column name="seat_number" valueNumeric="5"/><column name="seat_type" value="PREMIUM"/><column name="active" valueBoolean="true"/></insert>
+        <!-- Theatre 1, Row C (VIP) -->
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="C"/><column name="seat_number" valueNumeric="1"/><column name="seat_type" value="VIP"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="C"/><column name="seat_number" valueNumeric="2"/><column name="seat_type" value="VIP"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="C"/><column name="seat_number" valueNumeric="3"/><column name="seat_type" value="VIP"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="C"/><column name="seat_number" valueNumeric="4"/><column name="seat_type" value="VIP"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="1"/><column name="row_label" value="C"/><column name="seat_number" valueNumeric="5"/><column name="seat_type" value="VIP"/><column name="active" valueBoolean="true"/></insert>
+        <!-- Theatre 2, Row A (REGULAR) -->
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="2"/><column name="row_label" value="A"/><column name="seat_number" valueNumeric="1"/><column name="seat_type" value="REGULAR"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="2"/><column name="row_label" value="A"/><column name="seat_number" valueNumeric="2"/><column name="seat_type" value="REGULAR"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="2"/><column name="row_label" value="A"/><column name="seat_number" valueNumeric="3"/><column name="seat_type" value="REGULAR"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="2"/><column name="row_label" value="A"/><column name="seat_number" valueNumeric="4"/><column name="seat_type" value="REGULAR"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="2"/><column name="row_label" value="A"/><column name="seat_number" valueNumeric="5"/><column name="seat_type" value="REGULAR"/><column name="active" valueBoolean="true"/></insert>
+        <!-- Theatre 2, Row B (PREMIUM) -->
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="2"/><column name="row_label" value="B"/><column name="seat_number" valueNumeric="1"/><column name="seat_type" value="PREMIUM"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="2"/><column name="row_label" value="B"/><column name="seat_number" valueNumeric="2"/><column name="seat_type" value="PREMIUM"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="2"/><column name="row_label" value="B"/><column name="seat_number" valueNumeric="3"/><column name="seat_type" value="PREMIUM"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="2"/><column name="row_label" value="B"/><column name="seat_number" valueNumeric="4"/><column name="seat_type" value="PREMIUM"/><column name="active" valueBoolean="true"/></insert>
+        <insert tableName="seats"><column name="theatre_id" valueNumeric="2"/><column name="row_label" value="B"/><column name="seat_number" valueNumeric="5"/><column name="seat_type" value="PREMIUM"/><column name="active" valueBoolean="true"/></insert>
+        <rollback><delete tableName="seats"><where>theatre_id IN (1, 2)</where></delete></rollback>
+    </changeSet>
+
+</databaseChangeLog>
+

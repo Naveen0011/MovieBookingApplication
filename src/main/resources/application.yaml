@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: demo
+  profiles:
+    active: dev
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    defer-datasource-initialization: false
+    properties:
+      hibernate:
+        format_sql: true
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
+  devtools:
+    restart:
+      enabled: true
+      additional-paths: src/main/java
+      exclude: static/**,public/**,templates/**
+    livereload:
+      enabled: true
+      port: 35729
+vaadin:
+  launch-browser: true
+
+# ── JWT Configuration ──────────────────────────────────────────────────────
+app:
+  jwt:
+    # 256-bit secret key — override in production via JWT_SECRET env variable
+    secret: ${JWT_SECRET:demo-super-secret-key-change-in-production-32chars}
+    # Token validity: 24 hours (ms)
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}

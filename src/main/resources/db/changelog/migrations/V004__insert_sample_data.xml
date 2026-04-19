@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="V004-insert-sample-movies" author="demo">
+        <comment>Insert sample movie records</comment>
+
+        <insert tableName="movies">
+            <column name="title"           value="Inception"/>
+            <column name="genre"           value="Sci-Fi"/>
+            <column name="description"     value="A thief who steals corporate secrets through the use of dream-sharing technology."/>
+            <column name="ticket_price"    valueNumeric="12.99"/>
+            <column name="available_seats" valueNumeric="100"/>
+        </insert>
+
+        <insert tableName="movies">
+            <column name="title"           value="The Dark Knight"/>
+            <column name="genre"           value="Action"/>
+            <column name="description"     value="Batman faces the Joker, a criminal mastermind who plunges Gotham into chaos."/>
+            <column name="ticket_price"    valueNumeric="14.99"/>
+            <column name="available_seats" valueNumeric="150"/>
+        </insert>
+
+        <insert tableName="movies">
+            <column name="title"           value="Interstellar"/>
+            <column name="genre"           value="Sci-Fi"/>
+            <column name="description"     value="A team of explorers travel through a wormhole to ensure humanity's survival."/>
+            <column name="ticket_price"    valueNumeric="13.99"/>
+            <column name="available_seats" valueNumeric="80"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="movies">
+                <where>title IN ('Inception', 'The Dark Knight', 'Interstellar')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="V004-insert-sample-customers" author="demo">
+        <comment>Insert sample customer records</comment>
+
+        <insert tableName="customers">
+            <column name="name"  value="Alice Johnson"/>
+            <column name="email" value="alice@example.com"/>
+            <column name="phone" value="+1-555-0101"/>
+        </insert>
+
+        <insert tableName="customers">
+            <column name="name"  value="Bob Smith"/>
+            <column name="email" value="bob@example.com"/>
+            <column name="phone" value="+1-555-0102"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="customers">
+                <where>email IN ('alice@example.com', 'bob@example.com')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
+
