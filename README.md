@@ -63,8 +63,6 @@ The project follows **Onion / Hexagonal Architecture** per module, enforced by *
 
 ## 📊 UML Diagrams
 
-> All diagrams are auto-generated from PlantUML source in [`docs/DIAGRAMS.md`](docs/DIAGRAMS.md).
-
 ### 1️⃣ Use Case Diagram
 
 Shows all actors (Customer, Admin, Payment Gateway) and their interactions with the system.
