@@ -44,9 +44,20 @@ class BookingRepositoryImpl implements BookingRepository {
     }
 
     private Booking toDomain(final BookingJpaEntity e) {
-        return new Booking(e.getId(), e.getShowId(), e.getMovieId(), e.getCustomerId(),
-                e.getNumberOfSeats(), e.getSeatIds(), e.getPricePerSeat(), e.getDiscountAmount(),
-                e.getTotalPrice(), e.getStatus(), e.getBookedAt(),
-                e.getPaymentType(), e.getTransactionId());
+        return Booking.builder()
+                .id(e.getId())
+                .showId(e.getShowId())
+                .movieId(e.getMovieId())
+                .customerId(e.getCustomerId())
+                .numberOfSeats(e.getNumberOfSeats())
+                .seatIds(e.getSeatIds())
+                .pricePerSeat(e.getPricePerSeat())
+                .discountAmount(e.getDiscountAmount())
+                .totalPrice(e.getTotalPrice())
+                .status(e.getStatus())
+                .bookedAt(e.getBookedAt())
+                .paymentType(e.getPaymentType())
+                .transactionId(e.getTransactionId())
+                .build();
     }
 }

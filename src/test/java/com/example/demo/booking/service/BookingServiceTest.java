@@ -4,6 +4,7 @@ import com.example.demo.booking.application.BookingService;
 import com.example.demo.booking.application.PaymentGatewayFactory;
 import com.example.demo.booking.application.dto.BookingDto;
 import com.example.demo.booking.application.dto.CreateBookingRequest;
+import com.example.demo.booking.application.pricing.PricingService;
 import com.example.demo.booking.domain.Booking;
 import com.example.demo.booking.domain.BookingRepository;
 import com.example.demo.booking.domain.BookingStatus;
@@ -26,7 +27,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -53,6 +53,7 @@ class BookingServiceTest {
     @Mock
     private PaymentGateway paymentGateway;
 
+    private PricingService pricingService;
     private BookingService bookingService;
 
     public BookingServiceTest() {
@@ -64,7 +65,9 @@ class BookingServiceTest {
 
     @BeforeEach
     void setUp() {
-        bookingService = new BookingService(bookingRepository, showService, showSeatRepository, paymentGatewayFactory);
+        pricingService = new PricingService(List.of());  // no discount strategies for basic tests
+        bookingService = new BookingService(bookingRepository, showService, showSeatRepository,
+                paymentGatewayFactory, pricingService);
     }
 
     @Test
@@ -95,7 +98,6 @@ class BookingServiceTest {
                     booking.setId(1L);
                     return booking;
                 });
-        when(bookingRepository.findByCustomerId(customerId)).thenReturn(new ArrayList<>());
         when(paymentGatewayFactory.getPaymentGateway(PaymentType.CARD)).thenReturn(paymentGateway);
         when(paymentGateway.processPayment(any(), any())).thenReturn(PaymentResult.successful("CARD-TEST123"));
 
@@ -142,9 +144,12 @@ class BookingServiceTest {
     void testCancelBookingSuccessfully() {
         // Arrange
         final Long bookingId = 1L;
-        final Booking mockBooking = new Booking(bookingId, 1L, 1L, 1L, 2,
-                List.of(1L, 2L), new BigDecimal("300.00"), BigDecimal.ZERO,
-                new BigDecimal("600.00"), BookingStatus.CONFIRMED, LocalDateTime.now());
+        final Booking mockBooking = Booking.builder()
+                .id(bookingId).showId(1L).movieId(1L).customerId(1L).numberOfSeats(2)
+                .seatIds(List.of(1L, 2L)).pricePerSeat(new BigDecimal("300.00"))
+                .discountAmount(BigDecimal.ZERO).totalPrice(new BigDecimal("600.00"))
+                .status(BookingStatus.CONFIRMED).bookedAt(LocalDateTime.now())
+                .build();
 
         final List<ShowSeat> bookedSeats = List.of(
                 new ShowSeat(1L, 1L, 1L, ShowSeatStatus.BOOKED, bookingId),
@@ -173,9 +178,12 @@ class BookingServiceTest {
         // Arrange
         final Long customerId = 1L;
         final List<Booking> mockBookings = List.of(
-                new Booking(1L, 1L, 1L, customerId, 2, List.of(1L, 2L),
-                        new BigDecimal("300.00"), BigDecimal.ZERO, new BigDecimal("600.00"),
-                        BookingStatus.CONFIRMED, LocalDateTime.now())
+                Booking.builder()
+                        .id(1L).showId(1L).movieId(1L).customerId(customerId).numberOfSeats(2)
+                        .seatIds(List.of(1L, 2L)).pricePerSeat(new BigDecimal("300.00"))
+                        .discountAmount(BigDecimal.ZERO).totalPrice(new BigDecimal("600.00"))
+                        .status(BookingStatus.CONFIRMED).bookedAt(LocalDateTime.now())
+                        .build()
         );
 
         when(bookingRepository.findByCustomerId(customerId))
@@ -216,7 +224,6 @@ class BookingServiceTest {
                     if (booking.getId() == null) booking.setId(1L);
                     return booking;
                 });
-        when(bookingRepository.findByCustomerId(customerId)).thenReturn(new ArrayList<>());
         when(paymentGatewayFactory.getPaymentGateway(PaymentType.UPI)).thenReturn(paymentGateway);
         when(paymentGateway.processPayment(any(), any())).thenReturn(PaymentResult.failed("Insufficient funds"));
 

@@ -2,6 +2,8 @@ package com.example.demo.booking.application;
 
 import com.example.demo.booking.application.dto.BookingDto;
 import com.example.demo.booking.application.dto.CreateBookingRequest;
+import com.example.demo.booking.application.pricing.PricingService;
+import com.example.demo.booking.application.pricing.PricingService.PricingResult;
 import com.example.demo.booking.domain.Booking;
 import com.example.demo.booking.domain.BookingRepository;
 import com.example.demo.booking.domain.BookingStatus;
@@ -15,8 +17,6 @@ import com.example.demo.show.domain.ShowSeatStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,29 +29,30 @@ import java.util.NoSuchElementException;
  * Concurrency: Uses pessimistic locking (SELECT FOR UPDATE) on ShowSeat rows
  * to prevent two users from booking the same seat simultaneously.
  *
- * Discount rules:
- *   - AFTERNOON show → 20% off
- *   - Customer's 3rd booking → 50% off (higher wins)
+ * Design Patterns:
+ *   - Strategy Pattern: Discount rules via {@link com.example.demo.booking.domain.DiscountStrategy}
+ *   - Builder Pattern:  {@link Booking.Builder} for constructing Booking objects
+ *   - Factory Pattern:  {@link PaymentGatewayFactory} for payment gateway selection
  */
 @Service
 @Transactional
 public class BookingService {
 
-    private static final BigDecimal AFTERNOON_DISCOUNT = new BigDecimal("0.20");
-    private static final BigDecimal THIRD_TICKET_DISCOUNT = new BigDecimal("0.50");
-
     private final BookingRepository bookingRepository;
     private final ShowService showService;
     private final ShowSeatRepository showSeatRepository;
     private final PaymentGatewayFactory paymentGatewayFactory;
+    private final PricingService pricingService;
 
     public BookingService(final BookingRepository bookingRepository, final ShowService showService,
                           final ShowSeatRepository showSeatRepository,
-                          final PaymentGatewayFactory paymentGatewayFactory) {
+                          final PaymentGatewayFactory paymentGatewayFactory,
+                          final PricingService pricingService) {
         this.bookingRepository = bookingRepository;
         this.showService = showService;
         this.showSeatRepository = showSeatRepository;
         this.paymentGatewayFactory = paymentGatewayFactory;
+        this.pricingService = pricingService;
     }
 
     /**
@@ -78,16 +79,28 @@ public class BookingService {
         }
 
         final int numberOfSeats = request.seatIds().size();
-        final PricingResult pricing = calculatePrice(show, request.customerId(), numberOfSeats);
 
-        // Create booking first to get the ID
-        final Booking booking = new Booking(null, show.getId(), show.getMovieId(), request.customerId(),
-                numberOfSeats, request.seatIds(), show.getPricePerSeat(), pricing.discountAmount(),
-                pricing.finalPrice(), BookingStatus.CONFIRMED, LocalDateTime.now(),
-                request.paymentType(), null);
+        // Strategy Pattern — PricingService evaluates all DiscountStrategy beans
+        final PricingResult pricing = pricingService.calculatePrice(show, request.customerId(), numberOfSeats);
+
+        // Builder Pattern — construct Booking via fluent builder
+        final Booking booking = Booking.builder()
+                .showId(show.getId())
+                .movieId(show.getMovieId())
+                .customerId(request.customerId())
+                .numberOfSeats(numberOfSeats)
+                .seatIds(request.seatIds())
+                .pricePerSeat(show.getPricePerSeat())
+                .discountAmount(pricing.discountAmount())
+                .totalPrice(pricing.finalPrice())
+                .status(BookingStatus.CONFIRMED)
+                .bookedAt(LocalDateTime.now())
+                .paymentType(request.paymentType())
+                .build();
+
         Booking saved = bookingRepository.save(booking);
 
-        // Process payment via the appropriate gateway (Factory Pattern)
+        // Factory Pattern — process payment via the appropriate gateway
         final PaymentGateway gateway = paymentGatewayFactory.getPaymentGateway(request.paymentType());
         final PaymentResult paymentResult = gateway.processPayment(saved.getId(), pricing.finalPrice());
 
@@ -155,20 +168,4 @@ public class BookingService {
     public List<BookingDto> getBookingsByCustomer(Long customerId) {
         return bookingRepository.findByCustomerId(customerId).stream().map(BookingDto::from).toList();
     }
-
-    private PricingResult calculatePrice(Show show, Long customerId, int numberOfSeats) {
-        BigDecimal baseTotal = show.getPricePerSeat().multiply(BigDecimal.valueOf(numberOfSeats));
-        BigDecimal discountRate = BigDecimal.ZERO;
-
-        if (show.getShowTime().isAfternoon()) discountRate = AFTERNOON_DISCOUNT;
-
-        long confirmedBookings = bookingRepository.findByCustomerId(customerId).stream()
-                .filter(b -> b.getStatus() == BookingStatus.CONFIRMED).count();
-        if (confirmedBookings == 2) discountRate = THIRD_TICKET_DISCOUNT; // 50% beats 20%
-
-        BigDecimal discountAmount = baseTotal.multiply(discountRate).setScale(2, RoundingMode.HALF_UP);
-        return new PricingResult(discountAmount, baseTotal.subtract(discountAmount).setScale(2, RoundingMode.HALF_UP));
-    }
-
-    private record PricingResult(BigDecimal discountAmount, BigDecimal finalPrice) {}
 }

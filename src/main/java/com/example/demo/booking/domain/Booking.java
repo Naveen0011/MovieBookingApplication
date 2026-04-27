@@ -81,5 +81,45 @@ public class Booking {
 
     public String getTransactionId() { return transactionId; }
     public void setTransactionId(String transactionId) { this.transactionId = transactionId; }
-}
 
+    /**
+     * Builder Pattern — fluent API for constructing Booking instances.
+     */
+    public static Builder builder() { return new Builder(); }
+
+    public static class Builder {
+        private Long id;
+        private Long showId;
+        private Long movieId;
+        private Long customerId;
+        private int numberOfSeats;
+        private List<Long> seatIds;
+        private BigDecimal pricePerSeat;
+        private BigDecimal discountAmount;
+        private BigDecimal totalPrice;
+        private BookingStatus status;
+        private LocalDateTime bookedAt;
+        private PaymentType paymentType;
+        private String transactionId;
+
+        public Builder id(Long id) { this.id = id; return this; }
+        public Builder showId(Long showId) { this.showId = showId; return this; }
+        public Builder movieId(Long movieId) { this.movieId = movieId; return this; }
+        public Builder customerId(Long customerId) { this.customerId = customerId; return this; }
+        public Builder numberOfSeats(int numberOfSeats) { this.numberOfSeats = numberOfSeats; return this; }
+        public Builder seatIds(List<Long> seatIds) { this.seatIds = seatIds; return this; }
+        public Builder pricePerSeat(BigDecimal pricePerSeat) { this.pricePerSeat = pricePerSeat; return this; }
+        public Builder discountAmount(BigDecimal discountAmount) { this.discountAmount = discountAmount; return this; }
+        public Builder totalPrice(BigDecimal totalPrice) { this.totalPrice = totalPrice; return this; }
+        public Builder status(BookingStatus status) { this.status = status; return this; }
+        public Builder bookedAt(LocalDateTime bookedAt) { this.bookedAt = bookedAt; return this; }
+        public Builder paymentType(PaymentType paymentType) { this.paymentType = paymentType; return this; }
+        public Builder transactionId(String transactionId) { this.transactionId = transactionId; return this; }
+
+        public Booking build() {
+            return new Booking(id, showId, movieId, customerId, numberOfSeats, seatIds,
+                    pricePerSeat, discountAmount, totalPrice, status, bookedAt,
+                    paymentType, transactionId);
+        }
+    }
+}
